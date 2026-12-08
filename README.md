@@ -12,6 +12,8 @@ Fastest Unique IP Counter: reads IPv4 addresses from stdin (one per line, empty 
 node main.mjs < sample.txt
 ```
 
+`main.ts` is the program (the make.fun grader's entrypoint); `main.mjs` is a one-line shim that loads it, so the bounty's sample command above works unchanged.
+
 ## Method
 
 The naive counter reads stdin as text, splits it into lines, and puts each line string into a `Set`. That allocates one string per line and hashes strings on every insert — those two costs dominate.

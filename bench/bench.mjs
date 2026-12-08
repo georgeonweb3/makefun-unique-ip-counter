@@ -18,7 +18,7 @@ const datasets = [
 ];
 
 const programs = [
-  { name: 'main.mjs (shipped)', file: entryDir + '/main.mjs' },
+  { name: 'main.ts (shipped)', file: entryDir + '/main.ts' },
   { name: 'radix', file: dir + 'radix-variant.mjs' },
   { name: 'bitmap256', file: dir + 'bitmap256-variant.mjs' },
   { name: 'hash-presized', file: dir + 'hash2-variant.mjs' },
@@ -46,7 +46,7 @@ function runOnce(file, dataPath) {
 
 const median = (a) => a.slice().sort((x, y) => x - y)[Math.floor(a.length / 2)];
 
-console.log('| Dataset | main.mjs (shipped) | radix | bitmap256 | hash-presized | naive Set | speedup vs naive | count |');
+console.log('| Dataset | main.ts (shipped) | radix | bitmap256 | hash-presized | naive Set | speedup vs naive | count |');
 console.log('|---|---:|---:|---:|---:|---:|---:|---:|');
 for (const ds of datasets) {
   const path = gen(ds);

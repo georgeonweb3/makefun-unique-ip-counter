@@ -3,7 +3,8 @@
 // distinct by numeric value — the semantics main.mjs implements.
 import { spawnSync } from 'node:child_process';
 
-const mainFile = new URL('../main.mjs', import.meta.url).pathname;
+const mainFile = new URL('../main.ts', import.meta.url).pathname;
+const shimFile = new URL('../main.mjs', import.meta.url).pathname;
 
 function reference(input) {
   const seen = new Set();
@@ -44,6 +45,17 @@ function check(name, input, expected) {
 }
 
 check('public sample', '192.168.1.1\n10.0.0.1\n192.168.1.1\n172.16.0.5\n10.0.0.1\n', 3);
+
+// The main.mjs shim (the bounty sample's entrypoint) must agree.
+{
+  const input = '192.168.1.1\n10.0.0.1\n192.168.1.1\n172.16.0.5\n10.0.0.1\n';
+  const r = spawnSync('node', [shimFile], { input, encoding: 'utf8' });
+  if (r.status !== 0 || Number(r.stdout.trim()) !== 3) {
+    console.error('FAIL main.mjs shim:', r.stdout, r.stderr);
+    process.exit(1);
+  }
+  console.log('ok main.mjs shim -> 3');
+}
 check('empty input', '', 0);
 check('only empty lines', '\n\n\n', 0);
 check('single', '1.2.3.4\n', 1);
