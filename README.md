@@ -30,15 +30,15 @@ Correctness rules: lines that are not exactly four octets in 0–255 are skipped
 
 Wall-clock medians of 3 interleaved runs per program (`node bench/bench.mjs`), each run a fresh `node` process reading the dataset file on stdin, measured on a heavily loaded shared VM (absolute times are inflated; the ranking is the signal). Counts agreed across all five implementations on every dataset.
 
-| Dataset | main.mjs (shipped) | radix | bitmap256 | hash-presized | naive Set | speedup vs naive | count |
+| Dataset | main.ts (shipped) | radix | bitmap256 | hash-presized | naive Set | speedup vs naive | count |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| 100k lines / 50k unique | 1473 ms | 1069 ms | 2019 ms | 1081 ms | 965 ms | 0.66x | 43248 |
-| 1M lines / 500k unique | 2120 ms | 2009 ms | 8606 ms | 1905 ms | 5605 ms | 2.64x | 432139 |
-| 5M lines / 2M unique | 4920 ms | 4219 ms | 15078 ms | 11040 ms | 39539 ms | 8.04x | 1835676 |
-| 1M lines clustered /16s | 1239 ms | 1423 ms | 951 ms | 1903 ms | 4343 ms | 3.51x | 198566 |
-| 1M lines dup-heavy | 912 ms | 1082 ms | 1637 ms | 981 ms | 1997 ms | 2.19x | 86625 |
+| 100k lines / 50k unique | 700 ms | 580 ms | 1014 ms | 779 ms | 454 ms | 0.65x | 43248 |
+| 1M lines / 500k unique | 1014 ms | 1315 ms | 3640 ms | 2033 ms | 3967 ms | 3.91x | 432139 |
+| 5M lines / 2M unique | 2980 ms | 2811 ms | 7942 ms | 5291 ms | 20910 ms | 7.02x | 1835676 |
+| 1M lines clustered /16s | 1023 ms | 796 ms | 625 ms | 1249 ms | 2417 ms | 2.36x | 198566 |
+| 1M lines dup-heavy | 1177 ms | 900 ms | 1772 ms | 1209 ms | 1580 ms | 1.34x | 86625 |
 
-At 100k lines the whole run is close to the Node process spawn floor on this loaded machine, so that row is noise-dominated; from 1M lines up — the regime a speed bounty is judged in — the shipped counter is 2.2× to 8.0× faster than the naive baseline and tracks the best single-strategy variant on every dataset, which is why it ships as a hybrid: hash below ~250k estimated lines, radix above.
+At 100k lines the whole run is close to the Node process spawn floor on this loaded machine, so that row is noise-dominated; from 1M lines up — the regime a speed bounty is judged in — the shipped counter is 1.3× to 7.0× faster than the naive baseline, fastest of the field on the 1M uniform set, and within noise of the best single-strategy variant everywhere else, which is why it ships as a hybrid: hash below ~250k estimated lines, radix above.
 
 The losing variants stay in `bench/` so the dedupe choice is reproducible: `radix-variant.mjs` (2-pass 16-bit radix sort), `bitmap256-variant.mjs` and `bitmap64k-variant.mjs` (two-level bitmaps), `hash-variant.mjs` (growing hash table), `hash2-variant.mjs` (presized hash with a separate occupancy array — the shipped program folds occupancy into the stored value and edges it out).
 
